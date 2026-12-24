@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:accessibilityHeading="true"
-    android:paddingHorizontal="@dimen/positive_020dp"
-    android:paddingTop="@dimen/positive_028dp"
-    android:paddingBottom="@dimen/positive_008dp"
-    android:textAppearance="@style/TextAppearance.BMF.SectionTitle" />

@@ -1,0 +1,89 @@
+import Shared
+import SwiftUI
+
+struct DetailView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openReader) private var openReader
+    @Environment(\.dismiss) private var dismiss
+
+    let book: Book
+
+    var body: some View {
+        let strings = model.strings
+        let progress = model.read { $0.progress(bookId: book.id) }
+
+        ScrollView {
+            VStack(spacing: 0) {
+                header(strings)
+                VStack(alignment: .leading, spacing: 14) {
+                    PillButton(
+                        title: book.actionTitle(progress: progress, strings: strings),
+                        trailing: book.isUnderway(progress: progress) ? strings.percent(progress: progress) : nil,
+                        background: book.palette.baseColor,
+                        foreground: .white
+                    ) {
+                        openReader(book)
+                    }
+                    .accessibilityIdentifier("read")
+                    Text([
+                        strings.category(category: book.category),
+                        strings.sampleNote,
+                        strings.minutes(count: book.readingMinutes),
+                    ].joined(separator: "  /  "))
+                        .font(.label(16))
+                        .foregroundStyle(Palette.mutedText)
+                    Text(strings.aboutBook)
+                        .font(.heading(24, relativeTo: .title2))
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, 6)
+                    Text(book.summary)
+                        .font(.label(18))
+                        .lineSpacing(4)
+                }
+                .foregroundStyle(Palette.text)
+                .padding(Layout.margin)
+                .frame(maxWidth: Layout.contentWidth, alignment: .leading)
+            }
+        }
+        .ignoresSafeArea(edges: .top)
+        .background(Palette.background)
+        .toolbarVisibility(.hidden, for: .navigationBar)
+    }
+
+    private func header(_ strings: Strings) -> some View {
+        let isSaved = model.read { $0.isSaved(bookId: book.id) }
+
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                IconButton(symbol: "chevron.left", label: strings.back) { dismiss() }
+                    .accessibilityIdentifier("detail-back")
+                Spacer()
+                IconButton(
+                    symbol: isSaved ? "bookmark.fill" : "bookmark",
+                    label: isSaved ? strings.removeBook : strings.saveBook
+                ) {
+                    model.store.toggleSaved(bookId: book.id)
+                }
+                .sensoryFeedback(.selection, trigger: isSaved)
+                .accessibilityIdentifier("save")
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 60)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(book.title)
+                    .font(.heading(book.title.count > 22 ? 40 : 54, relativeTo: .largeTitle))
+                    .lineSpacing(-6)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(book.author).font(.label(18))
+            }
+            .padding(.horizontal, Layout.margin)
+            ArtworkView(artwork: BookArt.shared.hero(book: book))
+        }
+        .frame(maxWidth: Layout.contentWidth)
+        .frame(maxWidth: .infinity)
+        .foregroundStyle(.white)
+        .background(book.palette.baseColor)
+        .clipShape(.rect(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
+    }
+}

@@ -1,0 +1,135 @@
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Check version
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
+      sha: ${{ steps.version.outputs.sha }}
+      android: ${{ steps.version.outputs.android }}
+      ios: ${{ steps.version.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^bmf\.version=//p' gradle.properties)
+          {
+            echo "version=$version"
+            echo "build=$(sed -n 's/^bmf\.build=//p' gradle.properties)"
+            echo "sha=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+          for platform in android ios; do
+            if gh release view "$platform-v$version" >/dev/null 2>&1; then
+              echo "$platform=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "$platform=true" >> "$GITHUB_OUTPUT"
+            fi
+          done
+
+  android:
+    name: Android release
+    needs: version
+    if: needs.version.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build signed APK and app bundle
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          BMF_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          BMF_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          BMF_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          BMF_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Add the KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD secrets to publish Android releases."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$BMF_KEYSTORE_FILE"
+          ./gradlew :androidApp:assembleRelease :androidApp:bundleRelease
+          mkdir dist
+          cp androidApp/build/outputs/apk/release/androidApp-release.apk "dist/books-my-friend-$VERSION.apk"
+          cp androidApp/build/outputs/bundle/release/androidApp-release.aab "dist/books-my-friend-$VERSION.aab"
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify "dist/books-my-friend-$VERSION.apk"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-v$VERSION" dist/* \
+            --target "${{ needs.version.outputs.sha }}" \
+            --title "Books My Friend $VERSION for Android" \
+            --notes "Download the .apk on your Android phone and open it to install. Needs Android 7.0 or newer."
+
+  ios:
+    name: iOS release
+    needs: version
+    if: needs.version.outputs.ios == 'true'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build unsigned IPA
+        run: |
+          xcodebuild archive \
+            -project iosApp/BooksMyFriend.xcodeproj \
+            -scheme BooksMyFriend \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/BooksMyFriend.xcarchive \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="${{ needs.version.outputs.build }}" \
+            CODE_SIGNING_ALLOWED=NO
+          mkdir -p dist build/ipa/Payload
+          cp -R build/BooksMyFriend.xcarchive/Products/Applications/BooksMyFriend.app build/ipa/Payload/
+          (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/dist/books-my-friend-$VERSION-unsigned.ipa" Payload)
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "ios-v$VERSION" dist/* \
+            --target "${{ needs.version.outputs.sha }}" \
+            --title "Books My Friend $VERSION for iPhone" \
+            --notes "This .ipa is not signed by Apple. Sign it with your own Apple ID using a tool such as AltStore or Sideloadly to install it. Needs iOS 18 or newer."
