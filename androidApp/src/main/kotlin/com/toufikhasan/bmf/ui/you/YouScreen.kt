@@ -56,7 +56,7 @@ fun YouScreen(model: AppViewModel) {
     var confirmClear by rememberSaveable { mutableStateOf(false) }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().testTag("you"),
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).testTag("you"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(

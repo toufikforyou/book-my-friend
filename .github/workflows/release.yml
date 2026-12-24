@@ -26,8 +26,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       build: ${{ steps.version.outputs.build }}
       sha: ${{ steps.version.outputs.sha }}
-      android: ${{ steps.version.outputs.android }}
-      ios: ${{ steps.version.outputs.ios }}
+      release: ${{ steps.version.outputs.release }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -42,18 +41,16 @@ jobs:
             echo "build=$(sed -n 's/^bmf\.build=//p' gradle.properties)"
             echo "sha=$(git rev-parse HEAD)"
           } >> "$GITHUB_OUTPUT"
-          for platform in android ios; do
-            if gh release view "$platform-v$version" >/dev/null 2>&1; then
-              echo "$platform=false" >> "$GITHUB_OUTPUT"
-            else
-              echo "$platform=true" >> "$GITHUB_OUTPUT"
-            fi
-          done
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
 
   android:
-    name: Android release
+    name: Android build
     needs: version
-    if: needs.version.outputs.android == 'true'
+    if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -85,19 +82,16 @@ jobs:
           cp androidApp/build/outputs/apk/release/androidApp-release.apk "dist/books-my-friend-$VERSION.apk"
           cp androidApp/build/outputs/bundle/release/androidApp-release.aab "dist/books-my-friend-$VERSION.aab"
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify "dist/books-my-friend-$VERSION.apk"
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "android-v$VERSION" dist/* \
-            --target "${{ needs.version.outputs.sha }}" \
-            --title "Books My Friend $VERSION for Android" \
-            --notes "Download the .apk on your Android phone and open it to install. Needs Android 7.0 or newer."
+      - uses: actions/upload-artifact@v5
+        with:
+          name: release-android
+          path: dist
+          if-no-files-found: error
 
   ios:
-    name: iOS release
+    name: iOS build
     needs: version
-    if: needs.version.outputs.ios == 'true'
+    if: needs.version.outputs.release == 'true'
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -125,11 +119,34 @@ jobs:
           mkdir -p dist build/ipa/Payload
           cp -R build/BooksMyFriend.xcarchive/Products/Applications/BooksMyFriend.app build/ipa/Payload/
           (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/dist/books-my-friend-$VERSION-unsigned.ipa" Payload)
+      - uses: actions/upload-artifact@v5
+        with:
+          name: release-ios
+          path: dist
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: [version, android, ios]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: |
+            **Android:** download the .apk on your phone and open it to install. Needs Android 7.0 or newer.
+
+            **iPhone:** the .ipa is not signed by Apple. Sign it with your own Apple ID using a tool such as AltStore or Sideloadly to install it. Needs iOS 18 or newer.
         run: |
-          gh release create "ios-v$VERSION" dist/* \
+          gh release create "v$VERSION" dist/* \
             --target "${{ needs.version.outputs.sha }}" \
-            --title "Books My Friend $VERSION for iPhone" \
-            --notes "This .ipa is not signed by Apple. Sign it with your own Apple ID using a tool such as AltStore or Sideloadly to install it. Needs iOS 18 or newer."
+            --title "Books My Friend $VERSION" \
+            --notes "$NOTES"

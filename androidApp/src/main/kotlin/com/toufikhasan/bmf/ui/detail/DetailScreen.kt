@@ -31,6 +31,7 @@ import com.toufikhasan.bmf.ui.components.ArtworkView
 import com.toufikhasan.bmf.ui.components.FactLine
 import com.toufikhasan.bmf.ui.components.IconAction
 import com.toufikhasan.bmf.ui.components.PillButton
+import com.toufikhasan.bmf.ui.components.statusBarStrip
 import com.toufikhasan.bmf.ui.components.trimToLines
 import com.toufikhasan.bmf.ui.theme.toColor
 
@@ -44,6 +45,7 @@ fun DetailScreen(model: AppViewModel, book: Book, onBack: () -> Unit, onRead: ()
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarStrip(book.palette.base.toColor())
             .verticalScroll(rememberScrollState())
             .testTag("detail"),
         horizontalAlignment = Alignment.CenterHorizontally,

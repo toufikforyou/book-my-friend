@@ -44,7 +44,7 @@ open iosApp/BooksMyFriend.xcodeproj
 
 ## Release it
 
-Raise `bmf.version` and `bmf.build` in `gradle.properties` and merge to `main`. When CI passes, GitHub publishes one release for Android and one for iPhone.
+Raise `bmf.version` and `bmf.build` in `gradle.properties` and merge to `main`. When CI passes, GitHub publishes one release with the Android and iPhone files.
 
 Android releases need the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. The iPhone build is unsigned.
 
