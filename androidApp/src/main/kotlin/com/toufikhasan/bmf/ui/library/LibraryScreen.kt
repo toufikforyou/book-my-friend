@@ -66,7 +66,7 @@ fun LibraryScreen(
     var shelf by rememberSaveable { mutableStateOf(Shelf.READING) }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().testTag("library"),
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).testTag("library"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(

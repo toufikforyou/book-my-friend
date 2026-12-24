@@ -70,6 +70,7 @@ import com.toufikhasan.bmf.text.Strings
 import com.toufikhasan.bmf.ui.components.IconAction
 import com.toufikhasan.bmf.ui.components.PillButton
 import com.toufikhasan.bmf.ui.components.ProgressLine
+import com.toufikhasan.bmf.ui.components.statusBarStrip
 import com.toufikhasan.bmf.ui.theme.readingFont
 import com.toufikhasan.bmf.ui.theme.toColor
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -111,7 +112,8 @@ fun ReaderScreen(model: AppViewModel, book: Book, onClose: () -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(settings.readerTheme.background.toColor()),
+            .background(settings.readerTheme.background.toColor())
+            .statusBarStrip(book.palette.base.toColor()),
         contentAlignment = Alignment.TopCenter,
     ) {
         LazyColumn(

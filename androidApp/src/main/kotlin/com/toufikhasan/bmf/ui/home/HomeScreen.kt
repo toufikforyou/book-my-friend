@@ -33,6 +33,7 @@ import com.toufikhasan.bmf.text.Strings
 import com.toufikhasan.bmf.ui.components.ArtworkView
 import com.toufikhasan.bmf.ui.components.PillButton
 import com.toufikhasan.bmf.ui.components.SpineStack
+import com.toufikhasan.bmf.ui.components.statusBarStrip
 import com.toufikhasan.bmf.ui.components.trimToLines
 import com.toufikhasan.bmf.ui.theme.toColor
 
@@ -43,7 +44,11 @@ fun HomeScreen(model: AppViewModel, onOpen: (String) -> Unit, onRead: (String) -
     val shelf = model.read { shelfBooks() }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("home"),
+        Modifier
+            .fillMaxSize()
+            .statusBarStrip(hero.palette.base.toColor())
+            .verticalScroll(rememberScrollState())
+            .testTag("home"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Hero(
