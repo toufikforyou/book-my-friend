@@ -25,11 +25,7 @@ struct DetailView: View {
                         openReader(book)
                     }
                     .accessibilityIdentifier("read")
-                    Text([
-                        strings.category(category: book.category),
-                        strings.sampleNote,
-                        strings.minutes(count: book.readingMinutes),
-                    ].joined(separator: "  /  "))
+                    facts(strings)
                         .font(.label(16))
                         .foregroundStyle(Palette.mutedText)
                     Text(strings.aboutBook)
@@ -47,6 +43,21 @@ struct DetailView: View {
         .ignoresSafeArea(edges: .top)
         .background(Palette.background)
         .toolbarVisibility(.hidden, for: .navigationBar, .tabBar)
+    }
+
+    private func facts(_ strings: Strings) -> some View {
+        let category = strings.category(category: book.category)
+        let length = [strings.sampleNote, strings.minutes(count: book.readingMinutes)].joined(separator: "  /  ")
+
+        return ViewThatFits(in: .horizontal) {
+            Text([category, length].joined(separator: "  /  "))
+                .lineLimit(1)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(category)
+                Text(length)
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 
     private func header(_ strings: Strings) -> some View {

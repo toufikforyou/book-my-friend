@@ -33,6 +33,7 @@ import com.toufikhasan.bmf.text.Strings
 import com.toufikhasan.bmf.ui.components.ArtworkView
 import com.toufikhasan.bmf.ui.components.PillButton
 import com.toufikhasan.bmf.ui.components.SpineStack
+import com.toufikhasan.bmf.ui.components.trimToLines
 import com.toufikhasan.bmf.ui.theme.toColor
 
 @Composable
@@ -100,7 +101,7 @@ private fun Hero(
                     book.spineTitle,
                     color = Color.White,
                     style = MaterialTheme.typography.displayLarge,
-                    modifier = Modifier.testTag("hero-title"),
+                    modifier = Modifier.testTag("hero-title").trimToLines(MaterialTheme.typography.displayLarge),
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(book.author, color = Color.White, style = MaterialTheme.typography.bodyLarge)

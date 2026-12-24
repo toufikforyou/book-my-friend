@@ -10,6 +10,20 @@ A calm reading app for Android and iPhone. Every book brings its own colour to t
 - English and Bangla interface, light and dark mode
 - No account, no ads, no tracking
 
+## Screens
+
+Android
+
+![Android: welcome, home, explore, book detail, reader and library](docs/screenshots/android.png)
+
+iPhone
+
+![iPhone: welcome, home, explore, book detail, reader and library](docs/screenshots/iphone.png)
+
+Dark mode and Bangla, on Android and iPhone
+
+![Home and reader in dark mode, and home in Bangla, on Android and iPhone](docs/screenshots/dark.png)
+
 ## How it is built
 
 | Folder | What it holds |

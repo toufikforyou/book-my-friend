@@ -28,8 +28,10 @@ import com.toufikhasan.bmf.art.BookArt
 import com.toufikhasan.bmf.model.Book
 import com.toufikhasan.bmf.store.AppStore
 import com.toufikhasan.bmf.ui.components.ArtworkView
+import com.toufikhasan.bmf.ui.components.FactLine
 import com.toufikhasan.bmf.ui.components.IconAction
 import com.toufikhasan.bmf.ui.components.PillButton
+import com.toufikhasan.bmf.ui.components.trimToLines
 import com.toufikhasan.bmf.ui.theme.toColor
 
 @Composable
@@ -71,14 +73,16 @@ fun DetailScreen(model: AppViewModel, book: Book, onBack: () -> Unit, onRead: ()
                     Modifier.padding(horizontal = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    val titleStyle = if (book.title.length > 22) {
+                        MaterialTheme.typography.displayMedium
+                    } else {
+                        MaterialTheme.typography.displayLarge
+                    }
                     Text(
                         book.title,
                         color = Color.White,
-                        style = if (book.title.length > 22) {
-                            MaterialTheme.typography.displayMedium
-                        } else {
-                            MaterialTheme.typography.displayLarge
-                        },
+                        style = titleStyle,
+                        modifier = Modifier.trimToLines(titleStyle),
                     )
                     Text(book.author, color = Color.White, style = MaterialTheme.typography.bodyLarge)
                 }
@@ -104,9 +108,8 @@ fun DetailScreen(model: AppViewModel, book: Book, onBack: () -> Unit, onRead: ()
                 content = Color.White,
                 modifier = Modifier.testTag("read"),
             )
-            Text(
-                "${strings.category(book.category)}  /  ${strings.sampleNote}  /  ${strings.minutes(book.readingMinutes)}",
-                style = MaterialTheme.typography.bodyMedium,
+            FactLine(
+                listOf(strings.category(book.category), strings.sampleNote, strings.minutes(book.readingMinutes)),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
