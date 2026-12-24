@@ -10,6 +10,7 @@ adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
 
 tests=passed
 ./gradlew :androidApp:connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true || tests=failed
+python3 .github/scripts/print-test-failures.py androidApp/build/outputs/androidTest-results
 adb pull "/sdcard/Android/data/$package/files/screenshots" "$results" || true
 adb uninstall "$package" || true
 

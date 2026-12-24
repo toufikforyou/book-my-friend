@@ -65,8 +65,10 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: android-screenshots
-          path: device-results
+          name: android-device-results
+          path: |
+            device-results
+            androidApp/build/outputs/androidTest-results
           if-no-files-found: ignore
 
   ios:
