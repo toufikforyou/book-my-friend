@@ -37,7 +37,8 @@ final class AppFlowUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Sepia"].waitForExistence(timeout: 5))
         app.buttons["Sepia"].tap()
         capture("6-reader-settings")
-        app.swipeDown(velocity: .fast)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        XCTAssertTrue(app.buttons["Sepia"].waitForNonExistence(timeout: 5))
 
         let finish = app.buttons["finish"]
         for _ in 0..<20 where !(finish.exists && finish.isHittable) {

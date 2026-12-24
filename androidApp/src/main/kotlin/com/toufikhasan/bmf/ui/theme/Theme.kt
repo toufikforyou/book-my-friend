@@ -13,6 +13,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import com.toufikhasan.bmf.R
 import com.toufikhasan.bmf.model.Book
@@ -76,6 +77,12 @@ private val DarkColors = darkColorScheme(
     outlineVariant = Color(0xFF33414C),
 )
 
+private val EvenLines = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.None,
+    mode = LineHeightStyle.Mode.Tight,
+)
+
 private val BmfTypography = Typography(
     displayLarge = heading(54, 52),
     displayMedium = heading(40, 42),
@@ -97,6 +104,7 @@ private fun heading(size: Int, line: Int) = TextStyle(
     fontWeight = FontWeight.ExtraBold,
     fontSize = size.sp,
     lineHeight = line.sp,
+    lineHeightStyle = EvenLines,
 )
 
 private fun body(size: Int, line: Int) = TextStyle(
@@ -104,6 +112,7 @@ private fun body(size: Int, line: Int) = TextStyle(
     fontWeight = FontWeight.Medium,
     fontSize = size.sp,
     lineHeight = line.sp,
+    lineHeightStyle = EvenLines,
 )
 
 @Composable

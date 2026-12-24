@@ -10,7 +10,7 @@ struct ReaderStyle: Equatable {
 
     init(book: Book, settings: Shared.Settings) {
         fontName = book.readingFontName
-        fontSize = CGFloat(settings.textSize)
+        fontSize = UIFontMetrics(forTextStyle: .body).scaledValue(for: CGFloat(settings.textSize))
         isBangla = book.isBangla
         theme = settings.readerTheme
     }

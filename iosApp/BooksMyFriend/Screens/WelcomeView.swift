@@ -23,21 +23,21 @@ struct WelcomeView: View {
                         .frame(minHeight: 48)
                     }
                     Text(strings.welcomeTitle)
-                        .font(.heading(52, relativeTo: .largeTitle))
-                        .lineSpacing(-6)
+                        .typeset(.heading, 52, line: 50, relativeTo: .largeTitle)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, Layout.margin)
                 .frame(maxWidth: Layout.contentWidth)
                 ArtworkView(artwork: BookArt.shared.hero(book: book))
                     .frame(maxWidth: Layout.contentWidth)
+                    .padding(.bottom, -1)
             }
             .frame(maxWidth: .infinity)
             .background { book.palette.baseColor.padding(.top, -1000) }
 
             VStack(alignment: .leading, spacing: 16) {
                 Text(strings.welcomeBody)
-                    .font(.label(18))
+                    .typeset(.label, 18, line: 26)
                     .fixedSize(horizontal: false, vertical: true)
                 TextField("", text: $name, prompt: Text(strings.yourName).foregroundStyle(.white.opacity(0.75)))
                     .font(.label(18))

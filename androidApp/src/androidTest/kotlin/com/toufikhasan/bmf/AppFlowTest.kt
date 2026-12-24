@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
@@ -30,6 +31,7 @@ class AppFlowTest {
     fun readsABookFromWelcomeToFinished() {
         capture("1-welcome")
         compose.onNodeWithTag("name").performScrollTo().performTextInput("Mina")
+        Espresso.closeSoftKeyboard()
         compose.onNodeWithTag("start").performScrollTo().performClick()
 
         compose.onNodeWithTag("home").assertIsDisplayed()
@@ -49,7 +51,7 @@ class AppFlowTest {
         compose.onNodeWithTag("reader-settings").performClick()
         compose.onNodeWithText("Sepia").performClick()
         capture("6-reader-settings")
-        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        Espresso.pressBack()
         compose.waitForIdle()
 
         compose.onNodeWithTag("reader").performScrollToNode(hasTestTag("finish"))

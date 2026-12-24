@@ -30,9 +30,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.toufikhasan.bmf.AppViewModel
 import com.toufikhasan.bmf.R
@@ -88,7 +90,10 @@ fun ExploreScreen(model: AppViewModel, onOpen: (String) -> Unit) {
                     modifier = Modifier.fillMaxWidth().testTag("search"),
                 )
                 Row(
-                    Modifier.horizontalScroll(rememberScrollState()),
+                    Modifier
+                        .bleed(24.dp)
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     CategoryChip(strings.allCategories, category == null) { category = null }
@@ -121,6 +126,13 @@ fun ExploreScreen(model: AppViewModel, onOpen: (String) -> Unit) {
             BookCoverTile(book, strings, onClick = { onOpen(book.id) }, modifier = Modifier.animateItem())
         }
     }
+}
+
+private fun Modifier.bleed(margin: Dp): Modifier = layout { measurable, constraints ->
+    val extra = margin.roundToPx()
+    val width = constraints.maxWidth + extra * 2
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
 }
 
 @Composable

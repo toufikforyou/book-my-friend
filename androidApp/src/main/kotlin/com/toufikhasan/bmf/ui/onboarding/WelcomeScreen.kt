@@ -8,8 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,7 +64,7 @@ fun WelcomeScreen(model: AppViewModel) {
             ) {
                 Column(Modifier.widthIn(max = 600.dp)) {
                     val other = if (settings.language == AppLanguage.ENGLISH) AppLanguage.BANGLA else AppLanguage.ENGLISH
-                    Column(Modifier.systemBarsPadding().padding(horizontal = 24.dp)) {
+                    Column(Modifier.statusBarsPadding().padding(horizontal = 24.dp)) {
                         TextButton(
                             onClick = { model.store.updateSettings(settings.copy(language = other)) },
                             modifier = Modifier.align(Alignment.End),
@@ -82,8 +83,8 @@ fun WelcomeScreen(model: AppViewModel) {
             Column(
                 Modifier
                     .widthIn(max = 600.dp)
-                    .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
-                    .systemBarsPadding(),
+                    .navigationBarsPadding()
+                    .padding(24.dp),
             ) {
                 Text(strings.welcomeBody, color = Color.White, style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(20.dp))

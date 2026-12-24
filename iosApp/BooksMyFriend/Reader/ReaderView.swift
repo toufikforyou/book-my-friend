@@ -6,6 +6,7 @@ struct ReaderView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let book: Book
 
@@ -45,6 +46,7 @@ struct ReaderView: View {
             if phase == .active { startedAt = .now } else { recordSession() }
         }
         .onChange(of: style) { paginate() }
+        .onChange(of: dynamicTypeSize) { paginate() }
         .onChange(of: currentPage) { _, page in savePlace(page) }
         .sheet(isPresented: $showsSettings) {
             ReaderSettingsSheet()
@@ -78,9 +80,8 @@ struct ReaderView: View {
             }
             .padding(.horizontal, 14)
             Text(content.chapterTitle)
-                .font(.heading(28))
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
+                .typeset(.heading, 28, line: 31, relativeTo: .title)
+                .lineLimit(3)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, 28)
                 .padding(.bottom, 20)
@@ -150,7 +151,7 @@ struct ReaderView: View {
     private var endPage: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text(model.strings.endOfSample)
-                .font(.heading(28))
+                .typeset(.heading, 28, line: 32, relativeTo: .title)
                 .foregroundStyle(Color(rgb: settings.readerTheme.text))
             PillButton(
                 title: model.strings.finishBook,

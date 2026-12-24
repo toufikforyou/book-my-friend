@@ -48,6 +48,7 @@ struct RootView: View {
     private func stack<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         NavigationStack {
             content()
+                .legibleTabBar()
                 .toolbarVisibility(.hidden, for: .navigationBar)
                 .navigationDestination(for: String.self) { id in
                     if let book = Catalog.shared.find(id: id) {
@@ -68,6 +69,17 @@ struct OpenReaderAction {
 
 extension EnvironmentValues {
     @Entry var openReader = OpenReaderAction { _ in }
+}
+
+private extension View {
+    @ViewBuilder
+    func legibleTabBar() -> some View {
+        if #available(iOS 26, *) {
+            scrollEdgeEffectStyle(.hard, for: .bottom)
+        } else {
+            self
+        }
+    }
 }
 
 private extension ThemeMode {

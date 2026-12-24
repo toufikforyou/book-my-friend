@@ -26,7 +26,7 @@ struct ExploreView: View {
                             .font(.heading(24, relativeTo: .title2))
                             .foregroundStyle(Palette.text)
                         Text(strings.noResultsBody)
-                            .font(.label(18))
+                            .typeset(.label, 18, line: 26)
                             .foregroundStyle(Palette.mutedText)
                     }
                     .padding(.horizontal, Layout.margin)
@@ -53,7 +53,8 @@ struct ExploreView: View {
     private func searchField(_ strings: Strings) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").foregroundStyle(Palette.mutedText)
-            TextField(strings.searchHint, text: $query)
+            TextField("", text: $query, prompt: Text(strings.searchHint).foregroundStyle(Palette.mutedText))
+                .accessibilityLabel(strings.searchHint)
                 .font(.label(18))
                 .submitLabel(.search)
                 .autocorrectionDisabled()

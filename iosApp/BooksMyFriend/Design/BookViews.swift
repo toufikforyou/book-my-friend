@@ -10,11 +10,12 @@ struct BookCover: View {
             .overlay {
                 GeometryReader { proxy in
                     let width = proxy.size.width
+                    let titleSize = width * (book.title.count > 22 ? 0.105 : 0.135)
                     ZStack(alignment: .topLeading) {
                         book.palette.baseColor
                         ArtworkView(artwork: BookArt.shared.cover(book: book))
                         Text(book.title)
-                            .font(.custom("AnekBangla-ExtraBold", fixedSize: width * (book.title.count > 22 ? 0.105 : 0.135)))
+                            .typeset(.heading, fixedSize: titleSize, line: titleSize * 1.1)
                             .foregroundStyle(.white)
                             .padding(.horizontal, width * 0.08)
                             .padding(.vertical, width * 0.09)

@@ -134,7 +134,7 @@ struct EmptyMessage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text(text)
-                .font(.label(18))
+                .typeset(.label, 18, line: 26)
                 .foregroundStyle(Palette.mutedText)
             PillButton(title: actionTitle, action: action)
         }

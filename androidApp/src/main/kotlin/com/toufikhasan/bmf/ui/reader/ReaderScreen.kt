@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -43,6 +44,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -114,7 +116,7 @@ fun ReaderScreen(model: AppViewModel, book: Book, onClose: () -> Unit) {
     ) {
         LazyColumn(
             state = list,
-            contentPadding = PaddingValues(bottom = 120.dp),
+            contentPadding = PaddingValues(bottom = 140.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.fillMaxSize().testTag("reader"),
         ) {
@@ -176,7 +178,13 @@ fun ReaderScreen(model: AppViewModel, book: Book, onClose: () -> Unit) {
             exit = fadeOut() + slideOutVertically { it },
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
-            ReaderControls(book, progress, strings, onSettings = { showSettings = true })
+            ReaderControls(
+                book = book,
+                progress = progress,
+                page = settings.readerTheme.background.toColor(),
+                strings = strings,
+                onSettings = { showSettings = true },
+            )
         }
     }
 
@@ -348,11 +356,20 @@ private fun Paragraph.highlighted(highlights: List<Highlight>, theme: ReaderThem
     }
 
 @Composable
-private fun ReaderControls(book: Book, progress: Double, strings: Strings, onSettings: () -> Unit) {
+private fun ReaderControls(
+    book: Book,
+    progress: Double,
+    page: Color,
+    strings: Strings,
+    onSettings: () -> Unit,
+) {
     Row(
         Modifier
+            .fillMaxWidth()
+            .background(Brush.verticalGradient(0f to page.copy(alpha = 0f), 0.3f to page))
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .padding(start = 20.dp, end = 20.dp, top = 40.dp, bottom = 12.dp)
+            .wrapContentWidth()
             .widthIn(max = 600.dp)
             .fillMaxWidth()
             .heightIn(min = 58.dp)

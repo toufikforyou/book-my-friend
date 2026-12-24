@@ -20,7 +20,7 @@ import com.toufikhasan.bmf.ui.theme.toColor
 fun ArtworkView(artwork: Artwork, modifier: Modifier = Modifier) {
     val paths = remember(artwork) { artwork.shapes.map { it to it.toPath() } }
     Canvas(modifier.aspectRatio((artwork.width / artwork.height).toFloat())) {
-        scale(size.width / artwork.width.toFloat(), pivot = Offset.Zero) {
+        scale(maxOf(size.width / artwork.width, size.height / artwork.height).toFloat(), pivot = Offset.Zero) {
             paths.forEach { (shape, path) ->
                 val style = if (shape.strokeWidth > 0) {
                     Stroke(width = shape.strokeWidth.toFloat(), cap = StrokeCap.Round)

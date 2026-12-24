@@ -37,8 +37,7 @@ struct DetailView: View {
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 6)
                     Text(book.summary)
-                        .font(.label(18))
-                        .lineSpacing(4)
+                        .typeset(.label, 18, line: 26)
                 }
                 .foregroundStyle(Palette.text)
                 .padding(Layout.margin)
@@ -47,11 +46,12 @@ struct DetailView: View {
         }
         .ignoresSafeArea(edges: .top)
         .background(Palette.background)
-        .toolbarVisibility(.hidden, for: .navigationBar)
+        .toolbarVisibility(.hidden, for: .navigationBar, .tabBar)
     }
 
     private func header(_ strings: Strings) -> some View {
         let isSaved = model.read { $0.isSaved(bookId: book.id) }
+        let titleSize: CGFloat = book.title.count > 22 ? 40 : 54
 
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
@@ -71,8 +71,7 @@ struct DetailView: View {
             .padding(.top, 60)
             VStack(alignment: .leading, spacing: 8) {
                 Text(book.title)
-                    .font(.heading(book.title.count > 22 ? 40 : 54, relativeTo: .largeTitle))
-                    .lineSpacing(-6)
+                    .typeset(.heading, titleSize, line: titleSize, relativeTo: .largeTitle)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text(book.author).font(.label(18))
